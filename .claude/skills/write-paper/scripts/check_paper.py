@@ -8,6 +8,7 @@ Reports:
   - \\ref/\\label mismatches
   - numbers with 3+ decimals written directly in .tex sections (should come from paper/tables/)
   - tables/figures referenced with \\input/\\includegraphics that do not exist
+  - refs.bib entries still marked verified = {no}
 """
 from __future__ import annotations
 
@@ -20,6 +21,8 @@ def main(root: Path) -> int:
     tex_files = [p for p in root.rglob("*.tex") if "tables" not in p.parts]
     text = {p: p.read_text(encoding="utf-8", errors="ignore") for p in tex_files}
     all_text = "\n".join(text.values())
+    # generated tables define labels too
+    table_text = "\n".join(p.read_text(errors="ignore") for p in (root / "tables").glob("*.tex")) if (root / "tables").exists() else ""
     problems = 0
 
     def report(title: str, items: list[str]) -> None:
@@ -39,7 +42,11 @@ def main(root: Path) -> int:
     report("Cited but not in refs.bib", sorted(cited - bib_keys))
     print(f"\n(info) refs.bib entries never cited: {sorted(bib_keys - cited)[:30]}")
 
-    labels = set(re.findall(r"\\label\{([^}]*)\}", all_text))
+    if bib.exists():
+        unverified = re.findall(r"@\w+\{([^,\s]+),(?:(?!\n@).)*?verified\s*=\s*\{no\}", bib.read_text(), re.S)
+        report("refs.bib entries not yet verified", unverified)
+
+    labels = set(re.findall(r"\\label\{([^}]*)\}", all_text + table_text))
     refs = set(re.findall(r"\\(?:c|C|auto|eq)?ref\{([^}]*)\}", all_text))
     report("\\ref without \\label", sorted(refs - labels))
 
@@ -50,10 +57,14 @@ def main(root: Path) -> int:
     missing = []
     for p, t in text.items():
         for m in re.finditer(r"\\(input|include)\{([^}]*)\}", t):
+            if "#" in m.group(2):
+                continue  # macro definition argument
             f = root / m.group(2)
             if not f.exists() and not f.with_suffix(".tex").exists():
                 missing.append(m.group(2))
         for m in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]*)\}", t):
+            if "#" in m.group(1):
+                continue
             f = root / m.group(1)
             if not f.exists() and not any(f.with_suffix(s).exists() for s in (".pdf", ".png", ".jpg")):
                 missing.append(m.group(1))
