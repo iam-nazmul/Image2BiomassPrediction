@@ -63,7 +63,7 @@ def augment(img: np.ndarray, cfg: dict, rng: random.Random) -> np.ndarray:
 
 
 def to_tensor(tiles: list[np.ndarray], mean=IMAGENET_MEAN, std=IMAGENET_STD) -> torch.Tensor:
-    x = torch.from_numpy(np.stack(tiles)).permute(0, 3, 1, 2).float() / 255.0
+    x = torch.from_numpy(np.stack(tiles)).permute(0, 3, 1, 2).contiguous().float() / 255.0
     m = torch.tensor(mean).view(1, 3, 1, 1)
     s = torch.tensor(std).view(1, 3, 1, 1)
     return (x - m) / s  # [T, 3, H, W]

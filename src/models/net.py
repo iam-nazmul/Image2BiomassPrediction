@@ -54,10 +54,10 @@ class BiomassNet(nn.Module):
         if self.freeze:
             self.backbone.eval()
             with torch.no_grad():
-                f = self.backbone(x.flatten(0, 1))
+                f = self.backbone(x.flatten(0, 1).contiguous())
         else:
-            f = self.backbone(x.flatten(0, 1))
-        return f.float().view(b, t, -1)
+            f = self.backbone(x.flatten(0, 1).contiguous())
+        return f.float().reshape(b, t, -1)  # reshape: backbone output can be non-contiguous on MPS
 
     def forward(self, x: torch.Tensor, meta: torch.Tensor | None = None) -> dict[str, torch.Tensor]:
         """x [B, T, 3, S, S]; meta [B, meta_in] only for the teacher. Returns grams [B,5], log [B,5], feat [B,D]."""
