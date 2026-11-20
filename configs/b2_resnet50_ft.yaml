@@ -1,0 +1,42 @@
+# B2: ImageNet ResNet-50 fine-tuned (SPEC.md §5.1). Supervised CNN reference for RQ1.
+exp_id: E1
+rq: RQ1
+name: b2_resnet50_ft
+notes: "Baseline B2 - supervised ImageNet CNN, fine-tuned, constrained head, tile-sum input"
+
+data:
+  root: data
+  split_file: data/splits/s1_groupkfold.csv
+  folds: null            # null = all folds
+  input_mode: tiles      # tiles | whole
+  tile_size: 384
+
+model:
+  backbone: resnet50
+  pretrained: true
+  freeze: false
+  head: constrained3
+  head_hidden: 512
+  dropout: 0.1
+
+metadata:
+  mode: none
+
+loss:
+  target_weights: {Dry_Green_g: 0.1, Dry_Dead_g: 0.1, Dry_Clover_g: 0.1, GDM_g: 0.2, Dry_Total_g: 0.5}
+
+train:
+  seeds: [0, 1, 2]
+  epochs: 20
+  batch_size: 8
+  lr: 1.0e-3
+  backbone_lr: 1.0e-4
+  layer_decay: 1.0
+  weight_decay: 0.05
+  warmup_epochs: 1
+  grad_clip: 1.0
+  num_workers: 0
+
+augment: {hflip: true, vflip: true, rot180: true, color_jitter: 0.15, clahe_p: 0.2}
+tta: true
+save_ckpt: false
