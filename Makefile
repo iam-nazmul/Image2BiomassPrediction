@@ -4,7 +4,7 @@ DATA ?= data
 SPLIT ?= $(DATA)/splits/s1_groupkfold.csv
 BL = $(PY) -m src.baselines --data $(DATA) --split $(SPLIT)
 
-.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3 e4 e5 table4 e6 export kaggle-notebook submission
+.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3 e4 e5 table4 e6 export kaggle-notebook submission tables paper check-paper reproduce
 
 help:
 	@echo "make venv    - create venv/ and install requirements"
@@ -17,6 +17,8 @@ help:
 	@echo "make e2 e3    - M4: E2 head/tiling ablation (RQ2), E3 privileged metadata (RQ3) + Tables 2-3"
 	@echo "make e4 e5    - M5: E4 leave-one-state-out (RQ4) + Table 4; E5 errors, calibration, saliency (RQ5)"
 	@echo "make e6       - M6: ensemble OOF; make export submission kaggle-notebook for the Kaggle late submission"
+	@echo "make tables   - M7: regenerate all paper tables/figures from outputs/"
+	@echo "make reproduce - M7: data -> splits -> E1..E6 -> tables -> paper PDF"
 
 venv:
 	uv venv venv --python 3.12
@@ -106,3 +108,13 @@ submission: export
 	$(PY) -m src.infer --export kaggle_export --data $(DATA) --out submission.csv
 kaggle-notebook:
 	$(PY) scripts/build_kaggle_notebook.py
+
+# ---- M7: paper + reproducibility ------------------------------------------------
+tables:
+	$(PY) -m src.analysis.make_all --data $(DATA)
+	-$(PY) -m src.analysis.saliency outputs/$(REF) --data $(DATA) --target Dry_Dead_g --worst-csv paper/tables/e5_main_worst.csv --out paper/figures/e5_saliency_dead.pdf
+check-paper:
+	-$(PY) .claude/skills/write-paper/scripts/check_paper.py paper/
+paper: tables
+	cd paper && latexmk -pdf -interaction=nonstopmode main.tex
+reproduce: data splits e1 e2 e3 e4 e6 tables paper
