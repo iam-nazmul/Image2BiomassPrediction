@@ -48,7 +48,41 @@ def e1_runs() -> list[Run]:
     return runs
 
 
-REGISTRY = {"E1": e1_runs}
+ABLATION_BACKBONE = "dinov2_b"  # main model; change only if E1 (S1 CV) shows a clearly better backbone
+ABLATION_REF = f"E1/ft_{ABLATION_BACKBONE}"  # constrained3 + tiles, fine-tuned: reused, not retrained
+
+
+def e2_runs() -> list[Run]:
+    """RQ2: head parameterization x input tiling."""
+    b = ABLATION_BACKBONE
+    runs = []
+    for mode in ("constrained3", "free5"):
+        for agg in ("tile_sum", "tile_mean", "whole"):
+            runs.append(Run("E2", f"frozen_{b}_{mode}_{agg}", "baseline",
+                            {"model": "ridge", "features": f"emb:{b}:{agg}", "mode": mode}, "frozen"))
+    for head in ("constrained3", "free5", "free5_consistency"):
+        for inp in ("tiles", "whole"):
+            if (head, inp) == ("constrained3", "tiles"):
+                continue  # = ABLATION_REF
+            runs.append(Run("E2", f"ft_{b}_{head}_{inp}", "train",
+                            {"config": "configs/e1_ft_base.yaml",
+                             "set": [f"model.backbone={b}", f"model.head={head}", f"data.input_mode={inp}"]}, "ft"))
+    return runs
+
+
+def e3_runs() -> list[Run]:
+    """RQ3: training-only metadata via auxiliary heads or teacher-student distillation."""
+    b = ABLATION_BACKBONE
+    base = {"config": "configs/e1_ft_base.yaml"}
+    runs = [Run("E3", f"ft_{b}_aux_all", "train", {**base, "set": [f"model.backbone={b}", "metadata.mode=aux_heads"]}, "ft"),
+            Run("E3", f"ft_{b}_distill_all", "train", {**base, "set": [f"model.backbone={b}", "metadata.mode=distill"]}, "ft")]
+    for f in ("Pre_GSHH_NDVI", "Height_Ave_cm", "State", "Species"):
+        runs.append(Run("E3", f"ft_{b}_aux_{f}", "train",
+                        {**base, "set": [f"model.backbone={b}", "metadata.mode=aux_heads", f"metadata.aux_fields=[{f}]"]}, "ft"))
+    return runs
+
+
+REGISTRY = {"E1": e1_runs, "E2": e2_runs, "E3": e3_runs}
 
 
 def register(exp: str):

@@ -4,7 +4,7 @@ DATA ?= data
 SPLIT ?= $(DATA)/splits/s1_groupkfold.csv
 BL = $(PY) -m src.baselines --data $(DATA) --split $(SPLIT)
 
-.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1
+.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3
 
 help:
 	@echo "make venv    - create venv/ and install requirements"
@@ -14,6 +14,7 @@ help:
 	@echo "make baselines - M2: B0 mean, B1 hand-crafted+LGBM, B2 ResNet-50 fine-tune, B3 DINOv2-B embeddings"
 	@echo "make embed-<backbone> - cache frozen embeddings, e.g. make embed-dinov2_b"
 	@echo "make e1       - M3: E1 foundation-model benchmark (e1-frozen, e1-ft) + Table 1"
+	@echo "make e2 e3    - M4: E2 head/tiling ablation (RQ2), E3 privileged metadata (RQ3) + Tables 2-3"
 
 venv:
 	uv venv venv --python 3.12
@@ -62,3 +63,18 @@ e1-ft:
 table1:
 	$(PY) -m src.analysis.tables E1 --ref frozen_dinov2_b_ridge --out paper/tables/table1_e1
 e1: e1-frozen e1-ft table1
+
+# ---- M4: E2 (RQ2) and E3 (RQ3) ablations ---------------------------------------
+REF ?= E1/ft_dinov2_b
+E2_RUNS = $(REF) $(notdir $(wildcard outputs/E2/*))
+E3_RUNS = $(REF) $(notdir $(wildcard outputs/E3/*))
+e2:
+	$(EXP) E2 --data $(DATA)
+	$(MAKE) table2
+e3:
+	$(EXP) E3 --data $(DATA)
+	$(MAKE) table3
+table2:
+	$(PY) -m src.analysis.tables E2 --runs $(E2_RUNS) --ref $(REF) --out paper/tables/table2_e2
+table3:
+	$(PY) -m src.analysis.tables E3 --runs $(E3_RUNS) --ref $(REF) --out paper/tables/table3_e3
