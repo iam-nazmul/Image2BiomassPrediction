@@ -1,0 +1,59 @@
+# Copy to configs/<exp_id>_<short_name>.yaml and fill in. See SPEC.md §5–§6.
+exp_id: E1              # E1..E6
+rq: RQ1                 # RQ1..RQ5
+name: dinov2b_frozen
+notes: ""               # what this run tests, in one line
+
+data:
+  root: data/
+  split_file: data/splits/s1_groupkfold.csv   # s2_loso.csv only for configs frozen on S1
+  folds: [0, 1, 2, 3, 4]
+  input_mode: tile_sum   # whole | tile_sum
+  tile_size: 518
+  image_size: [518, 1036] # used when input_mode = whole (H, W)
+
+model:
+  backbone: dinov2_vitb14 # dinov2_vits14 | dinov2_vitl14 | dinov3_* | siglip_* | clip_* | eva02_* | convnext_*
+  pretrained_weights: null # local path; Kaggle inference has no internet
+  freeze: true
+  head: constrained3      # constrained3 (Green, Clover, Dead -> derive GDM, Total) | free5 | free5_consistency
+  head_hidden: 512
+  dropout: 0.1
+
+metadata:
+  mode: none              # none | aux_heads | distill (training only; never an inference input)
+  aux_fields: [Pre_GSHH_NDVI, Height_Ave_cm, State, Species]
+  aux_loss_weight: 0.2
+  teacher_ckpt: null      # for mode = distill
+  distill_weight: 0.5
+
+loss:
+  space: log1p
+  target_weights: {Dry_Green_g: 0.1, Dry_Dead_g: 0.1, Dry_Clover_g: 0.1, GDM_g: 0.2, Dry_Total_g: 0.5}
+
+train:
+  seeds: [0, 1, 2]
+  epochs: 30
+  batch_size: 16
+  optimizer: adamw
+  lr: 1.0e-4
+  backbone_lr: 1.0e-5     # used when freeze = false
+  layer_decay: 0.75
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 2
+  amp: true
+  num_workers: 4
+
+augment:                  # no crops that remove image area
+  hflip: true
+  vflip: true
+  rot180: true
+  color_jitter: 0.2
+  clahe_p: 0.3
+  scale_jitter: [0.9, 1.1]
+
+tta: [none, hflip, vflip]
+
+output_dir: outputs/${exp_id}/${name}
+log: {wandb: false, mlflow: false}
