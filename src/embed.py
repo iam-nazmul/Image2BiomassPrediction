@@ -83,7 +83,8 @@ def main() -> None:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / f"{a.backbone}.npz", image_ids=imgs["image_id"].to_numpy(str),
-                        tiles=tiles.astype(np.float32), whole=whole.astype(np.float32))
+                        tiles=tiles.astype(np.float32), whole=whole.astype(np.float32),
+                        img_size=np.int64(a.img_size or 0), pretrained=np.bool_(not a.no_pretrained))
     print(f"{a.backbone}: tiles {tiles.shape}, whole {whole.shape} -> {out / (a.backbone + '.npz')}")
 
 
