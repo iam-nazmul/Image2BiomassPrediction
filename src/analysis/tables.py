@@ -24,9 +24,13 @@ SHORT = {"Dry_Green_g": "Green", "Dry_Dead_g": "Dead", "Dry_Clover_g": "Clover",
 def collect(exp_dir: Path, runs: list[str] | None, ref: str | None, n_boot: int) -> pd.DataFrame:
     names = runs or sorted(p.parent.name for p in exp_dir.glob("*/fold_scores.csv"))
     names = [n for n in names if not n.endswith("_debug")]
+
+    def path(n: str) -> Path:  # "E1/ft_dinov2_b" refers to a run of another experiment
+        return exp_dir.parent / n if "/" in n else exp_dir / n
+
     rows = []
     for n in names:
-        fs, oof = load_run(exp_dir / n)
+        fs, oof = load_run(path(n))
         m, s, k = summary(fs)
         pt, lo, hi = bootstrap_ci(oof, n=n_boot)
         _, per = weighted_log_r2(*split_oof(oof))
@@ -35,7 +39,8 @@ def collect(exp_dir: Path, runs: list[str] | None, ref: str | None, n_boot: int)
     df = pd.DataFrame(rows)
     if ref and ref in df["run"].tolist():
         others = [n for n in df["run"] if n != ref]
-        cmp = compare([exp_dir / ref, *[exp_dir / n for n in others]], n=n_boot)
+        cmp = compare([path(ref), *[path(n) for n in others]], n=n_boot)
+        cmp["run"] = others
         df = df.merge(cmp[["run", "diff", "p_holm", "significant"]], on="run", how="left")
         df.loc[df["run"] == ref, ["diff", "significant"]] = [0.0, False]
     return df.sort_values("mean", ascending=False).reset_index(drop=True)
