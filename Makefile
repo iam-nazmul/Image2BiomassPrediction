@@ -4,7 +4,7 @@ DATA ?= data
 SPLIT ?= $(DATA)/splits/s1_groupkfold.csv
 BL = $(PY) -m src.baselines --data $(DATA) --split $(SPLIT)
 
-.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3
+.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3 e4 e5 table4
 
 help:
 	@echo "make venv    - create venv/ and install requirements"
@@ -15,6 +15,7 @@ help:
 	@echo "make embed-<backbone> - cache frozen embeddings, e.g. make embed-dinov2_b"
 	@echo "make e1       - M3: E1 foundation-model benchmark (e1-frozen, e1-ft) + Table 1"
 	@echo "make e2 e3    - M4: E2 head/tiling ablation (RQ2), E3 privileged metadata (RQ3) + Tables 2-3"
+	@echo "make e4 e5    - M5: E4 leave-one-state-out (RQ4) + Table 4; E5 errors, calibration, saliency (RQ5)"
 
 venv:
 	uv venv venv --python 3.12
@@ -78,3 +79,15 @@ table2:
 	$(PY) -m src.analysis.tables E2 --runs $(E2_RUNS) --ref $(REF) --out paper/tables/table2_e2
 table3:
 	$(PY) -m src.analysis.tables E3 --runs $(E3_RUNS) --ref $(REF) --out paper/tables/table3_e3
+
+# ---- M5: E4 generalization (RQ4) and E5 analysis (RQ5) --------------------
+E5_RUN ?= outputs/$(REF)
+e4:
+	$(EXP) E4 --data $(DATA)
+	$(MAKE) table4
+table4:
+	$(PY) -m src.analysis.generalization --data $(DATA) --out paper/tables/table4_e4
+e5:
+	$(PY) -m src.analysis.errors $(E5_RUN) --data $(DATA) --out paper --tag e5_main
+	$(PY) -m src.analysis.saliency $(E5_RUN) --data $(DATA) --target Dry_Dead_g --worst-csv paper/tables/e5_main_worst.csv --out paper/figures/e5_saliency_dead.pdf
+	$(PY) -m src.analysis.saliency $(E5_RUN) --data $(DATA) --target Dry_Total_g --worst-csv paper/tables/e5_main_worst.csv --out paper/figures/e5_saliency_total.pdf
