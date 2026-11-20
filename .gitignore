@@ -1,6 +1,8 @@
 # Claude Code: keep local config private, share project skills
 .claude/*
 !.claude/skills/
+!.claude/agents/
+!.claude/references/
 .claude/settings.local.json
 
 # Private notes
