@@ -24,6 +24,8 @@ __pycache__/
 data/*
 !data/splits/
 outputs/
+kaggle_export/
+submission.csv
 wandb/
 mlruns/
 *.ckpt
