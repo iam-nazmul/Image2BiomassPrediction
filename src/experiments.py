@@ -123,6 +123,8 @@ def execute(r: Run, data: str, out: str, extra_set: list[str], force: bool, dry:
         cmd = ["--data", data, "--backbone", r.args["backbone"], "--out", str(Path(out) / "embeddings")]
         if r.args.get("img_size"):
             cmd += ["--img-size", str(r.args["img_size"])]
+        # large backbones: small batches so the 448 px tiles fit in 16 GB unified memory
+        cmd += ["--batch", "2" if r.args["backbone"].endswith("_l") else "4"]
         if r.args["backbone"] == "test_tiny":
             cmd += ["--no-pretrained", "--device", "cpu"]
         print(f"embed {r.args['backbone']}")
