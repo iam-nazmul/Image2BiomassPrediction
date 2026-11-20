@@ -82,7 +82,28 @@ def e3_runs() -> list[Run]:
     return runs
 
 
-REGISTRY = {"E1": e1_runs, "E2": e2_runs, "E3": e3_runs}
+S2 = "{data}/splits/s2_loso.csv"
+E4_PAIRS = {  # E4 run -> its S1 counterpart (for the generalization-gap table)
+    "s2_b1_handcrafted_lgbm": "E1/b1_handcrafted_lgbm",
+    f"s2_frozen_{ABLATION_BACKBONE}_ridge": f"E1/frozen_{ABLATION_BACKBONE}_ridge",
+    f"s2_ft_{ABLATION_BACKBONE}": ABLATION_REF,
+    f"s2_ft_{ABLATION_BACKBONE}_distill_all": f"E3/ft_{ABLATION_BACKBONE}_distill_all",
+}
+
+
+def e4_runs() -> list[Run]:
+    """RQ4: leave-one-state-out (S2) for configs frozen on S1. No tuning on S2 (SPEC.md §4.4)."""
+    b = ABLATION_BACKBONE
+    base = {"config": "configs/e1_ft_base.yaml", "split": S2}
+    return [
+        Run("E4", "s2_b1_handcrafted_lgbm", "baseline", {"model": "lgbm", "features": "handcrafted", "split": S2}, "frozen"),
+        Run("E4", f"s2_frozen_{b}_ridge", "baseline", {"model": "ridge", "features": f"emb:{b}:tile_sum", "split": S2}, "frozen"),
+        Run("E4", f"s2_ft_{b}", "train", {**base, "set": [f"model.backbone={b}"]}, "ft"),
+        Run("E4", f"s2_ft_{b}_distill_all", "train", {**base, "set": [f"model.backbone={b}", "metadata.mode=distill"]}, "ft"),
+    ]
+
+
+REGISTRY = {"E1": e1_runs, "E2": e2_runs, "E3": e3_runs, "E4": e4_runs}
 
 
 def register(exp: str):
@@ -119,7 +140,7 @@ def execute(r: Run, data: str, out: str, extra_set: list[str], force: bool, dry:
         return
     if r.kind == "baseline":
         ns = baselines.parser().parse_args(["--name", r.name, "--model", r.args["model"]])
-        vars(ns).update(data=data, split=r.args.get("split", f"{data}/splits/s1_groupkfold.csv"),
+        vars(ns).update(data=data, split=r.args.get("split", "{data}/splits/s1_groupkfold.csv").format(data=data),
                         exp=r.exp, out=out, features=r.args.get("features", "none"),
                         mode=r.args.get("mode", "constrained3"),
                         emb_dir=str(Path(out) / "embeddings"), feat_dir=str(Path(out) / "features"))
@@ -131,7 +152,7 @@ def execute(r: Run, data: str, out: str, extra_set: list[str], force: bool, dry:
         cfg = load_config(r.args["config"], [*r.args.get("set", []), *extra_set])
         cfg.update(exp_id=r.exp, name=r.name, output_root=out)
         cfg["data"]["root"] = data
-        cfg["data"]["split_file"] = r.args.get("split", cfg["data"]["split_file"].replace("data/", f"{data}/", 1))
+        cfg["data"]["split_file"] = r.args.get("split", "{data}/splits/s1_groupkfold.csv").format(data=data)
         from src.privileged import hooks_for
         train_run(cfg, hooks_for(cfg))
     else:
