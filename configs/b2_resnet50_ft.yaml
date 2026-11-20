@@ -26,7 +26,7 @@ loss:
   target_weights: {Dry_Green_g: 0.1, Dry_Dead_g: 0.1, Dry_Clover_g: 0.1, GDM_g: 0.2, Dry_Total_g: 0.5}
 
 train:
-  seeds: [0, 1, 2]
+  seeds: [0]            # 1 seed for fine-tuning to save compute (frozen runs: deterministic or 3 seeds)
   epochs: 20
   batch_size: 8
   lr: 1.0e-3
