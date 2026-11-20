@@ -1,0 +1,42 @@
+# E1 fine-tuned foundation models (RQ1). Backbone and name are set per run by src/experiments.py.
+exp_id: E1
+rq: RQ1
+name: e1_ft_base
+notes: "Fine-tuned backbone, constrained3 head, 2 area-preserving tiles at a common 448 px resolution"
+
+data:
+  root: data
+  split_file: data/splits/s1_groupkfold.csv
+  folds: null
+  input_mode: tiles
+  tile_size: 448
+
+model:
+  backbone: dinov2_b
+  pretrained: true
+  freeze: false
+  head: constrained3
+  head_hidden: 512
+  dropout: 0.1
+
+metadata:
+  mode: none
+
+loss:
+  target_weights: {Dry_Green_g: 0.1, Dry_Dead_g: 0.1, Dry_Clover_g: 0.1, GDM_g: 0.2, Dry_Total_g: 0.5}
+
+train:
+  seeds: [0, 1, 2]
+  epochs: 15
+  batch_size: 4
+  lr: 1.0e-3
+  backbone_lr: 2.0e-5
+  layer_decay: 0.75
+  weight_decay: 0.05
+  warmup_epochs: 1
+  grad_clip: 1.0
+  num_workers: 0
+
+augment: {hflip: true, vflip: true, rot180: true, color_jitter: 0.15, clahe_p: 0.2}
+tta: true
+save_ckpt: first_seed
