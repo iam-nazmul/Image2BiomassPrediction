@@ -1,12 +1,4 @@
-"""Paper tables generated only from outputs/ (never hand-typed).
-
-    python -m src.analysis.tables E1 --ref b3_dinov2_b_ridge --out paper/tables/table1_e1 [--runs a b c]
-
-For each run: mean ± std of the fold score (all seeds x folds), pooled-OOF score with bootstrap 95% CI,
-per-target pooled R2, and a paired-bootstrap comparison against --ref with Holm correction.
-The best mean is bolded only if it is significantly better than the reference.
-Writes <out>.csv and <out>.tex (booktabs).
-"""
+"""Paper tables built from saved runs."""
 from __future__ import annotations
 
 import argparse

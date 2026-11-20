@@ -1,13 +1,4 @@
-"""Generate notebooks/kaggle_inference.ipynb (offline Kaggle code-competition notebook).
-
-    python scripts/build_kaggle_notebook.py [--code-dataset image2biomass-code] [--export-dataset image2biomass-export]
-
-Attach to the notebook (Kaggle UI, internet OFF):
-  - competition data: csiro-biomass
-  - a dataset with this repo's src/ folder           (default slug: image2biomass-code)
-  - a dataset with the output of `python -m src.export` (default slug: image2biomass-export)
-timm/torch/sklearn/lightgbm/joblib come from the Kaggle image; no pip installs.
-"""
+"""Writes the offline Kaggle inference notebook."""
 from __future__ import annotations
 
 import argparse

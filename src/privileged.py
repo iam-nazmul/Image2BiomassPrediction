@@ -1,16 +1,4 @@
-"""Training-only metadata / privileged information (RQ3, SPEC.md §5.2).
-
-Modes (config `metadata.mode`):
-  none       plain image-only training
-  aux_heads  extra heads on the pooled image features predict NDVI, height (regression) and State,
-             Species (classification) during training; discarded at inference
-  distill    per training fold: (1) train a teacher that sees image + metadata, (2) train the image-only
-             student with the usual loss + output matching (log space) + pooled-feature matching to the
-             teacher's predictions on the training images
-
-Leakage rules: encoders and the teacher are fit on the training fold only; the student's inference
-path takes images only (BiomassNet.forward(x) without meta).
-"""
+"""Training-only metadata: auxiliary heads and teacher-student distillation (RQ3)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -30,7 +18,7 @@ MODES = ("none", "aux_heads", "distill")
 
 
 class AuxBiomassNet(BiomassNet):
-    """BiomassNet + training-only auxiliary heads on pooled features."""
+    """BiomassNet with training-only auxiliary heads; forward() is BiomassNet.forward."""
 
     def __init__(self, *args, aux_spec: dict[str, int], **kwargs):
         super().__init__(*args, **kwargs)
@@ -38,6 +26,7 @@ class AuxBiomassNet(BiomassNet):
         self.aux = nn.ModuleDict({k: nn.Sequential(nn.LayerNorm(d), nn.Linear(d, n)) for k, n in aux_spec.items()})
 
     def extra_parameters(self):
+        """Optimized with the head; see src.train.make_optimizer."""
         return list(self.aux.parameters())
 
     def aux_outputs(self, feat: torch.Tensor) -> dict[str, torch.Tensor]:
@@ -71,7 +60,7 @@ def aux_loss(aux_out: dict[str, torch.Tensor], meta: dict[str, torch.Tensor], de
     total = torch.zeros((), device=device)
     for k, pred in aux_out.items():
         tgt = meta[k].to(device)
-        if pred.shape[-1] == 1:  # numeric
+        if pred.shape[-1] == 1:
             mask = torch.isfinite(tgt)
             if mask.any():
                 total = total + F.mse_loss(pred[:, 0][mask], tgt[mask].float())
@@ -112,7 +101,7 @@ class DistillHooks:
         self.w_out, self.w_feat = md.get("distill_weight", 0.5), md.get("feat_weight", 0.1)
 
     def meta(self, train_df):
-        return None  # the student never sees metadata
+        return None
 
     def make_model(self, cfg, scale, train_df):
         from src.train import build_model

@@ -1,71 +1,63 @@
 # Image2Biomass: pasture biomass from top-view RGB images
 
-Research code for a reproducible study of pasture-biomass estimation on the
+Predict pasture biomass (green, dead and clover dry matter, in grams per 70 × 30 cm quadrat) from a single top-view photo, and reproduce the experiments of our study on the
 [CSIRO Image2Biomass](https://www.kaggle.com/competitions/csiro-biomass) dataset
-([dataset paper, arXiv 2510.22916](https://arxiv.org/abs/2510.22916)).
+([dataset paper](https://arxiv.org/abs/2510.22916)).
 
-Research questions:
-- **RQ1** frozen vs fine-tuned vision foundation models
-- **RQ2** a hierarchy-consistent, area-additive head (`GDM = Green + Clover`, `Total = GDM + Dead` by construction)
-- **RQ3** training-only field metadata (NDVI, height, species, state) via auxiliary heads or teacher–student distillation
-- **RQ4** generalization to unseen states
-- **RQ5** failure modes and calibration
+The study asks:
+1. How well do modern vision foundation models work, frozen and fine-tuned?
+2. Does a model whose outputs always add up (GDM = Green + Clover, Total = GDM + Dead) predict better?
+3. Do field measurements taken only during data collection (NDVI, sward height, species) help an image-only model?
+4. How well do models transfer to an Australian state they have never seen?
+5. Where do they fail, and how reliable are their uncertainty estimates?
 
-## Setup
+## Requirements
+
+- macOS (Apple silicon) or Linux, Python 3.12, [uv](https://docs.astral.sh/uv/)
+- A Kaggle account with the [competition rules](https://www.kaggle.com/competitions/csiro-biomass/rules) accepted, and the Kaggle CLI configured for that account
+- About 2 GB of disk for the data; a GPU (CUDA or Apple MPS) for fine-tuning
+
+## Quick start
 
 ```bash
-make venv                 # Python 3.12 venv with pinned requirements (uses uv)
-make test                 # unit + end-to-end tests on synthetic Kaggle-format data
+make venv          # create the Python environment
+make test          # check the installation (uses synthetic data, no download)
+make data splits   # download the Kaggle data and build the evaluation folds
 ```
 
-Data: accept the competition rules on Kaggle with the account your Kaggle CLI uses, then
+## Reproducing the study
 
 ```bash
-make data                 # download + verify into data/
-make splits               # S1 grouped 5-fold and S2 leave-one-state-out -> data/splits/
+make baselines     # simple baselines
+make e1            # foundation-model benchmark            -> paper/tables/table1_e1
+make e2 e3         # consistency and field-metadata studies -> tables 2-3
+make e4 e5         # unseen-state test and error analysis  -> table 4, figures
+make e6            # ensemble
+make tables        # rebuild every table and figure from saved results
+make reproduce     # all of the above, then the paper PDF (needs LaTeX)
 ```
 
-## Experiments
+Runs that have already finished are skipped, so the commands can be stopped and restarted. Results for each run are saved under `outputs/<experiment>/<run>/`.
 
-| Make target | Milestone | What it runs | Output |
-|---|---|---|---|
-| `make baselines` | M2 | B0 mean, B1 hand-crafted + LightGBM, B2 ResNet-50 fine-tune, B3 DINOv2-B embeddings | `outputs/E1/` |
-| `make e1` | M3 | 9 frozen backbones + 3 fine-tuned (common 448 px tiles) | Table 1 |
-| `make e2 e3` | M4 | head/tiling ablation; auxiliary heads and distillation | Tables 2–3 |
-| `make e4 e5` | M5 | leave-one-state-out; error breakdown, calibration, saliency | Table 4, figures |
-| `make e6` | M6 | out-of-fold ensemble | Table 6 |
-| `make submission` | M6 | offline inference from `kaggle_export/` → validated `submission.csv` | |
-| `make tables` | M7 | regenerate every table and figure from `outputs/` | `paper/tables`, `paper/figures` |
-| `make reproduce` | M7 | everything above, then the paper PDF (needs LaTeX) | `paper/main.pdf` |
+## Predicting on new images
 
-All runs are listed in one registry: `python -m src.experiments list`. Each run writes
-`outputs/<exp>/<name>/` with OOF predictions for every seed, fold scores, the resolved config,
-the git commit and the package versions.
-
-## Protocol rules (enforced in code and tests)
-
-- Metadata is never a model input at inference; it is used only in training-time heads or teachers.
-- Splits come only from `data/splits/*.csv`; nothing is tuned on S2 or the Kaggle leaderboard.
-- Fixed epoch counts (no early stopping on the validation fold); 3 seeds × 5 folds.
-- Comparisons use paired bootstrap over images with Holm correction; tables are generated, never typed.
-
-## Repository layout
-
-```
-src/            data, splits, metric, stats, features, embeddings, models, training, privileged metadata,
-                experiments registry, ensemble, export/inference, analysis (tables, errors, saliency)
-configs/        training configs (B2 and the E1 fine-tuning base)
-tests/          pytest suite on synthetic data (scripts/make_synthetic.py)
-paper/          LaTeX draft; tables/ and figures/ are generated
-notebooks/      Kaggle offline inference notebook (scripts/build_kaggle_notebook.py)
+```bash
+make export        # package the trained ensemble into kaggle_export/
+make submission    # predict data/test.csv images -> submission.csv (validated)
 ```
 
-## Data licence
+`kaggle_export/` works offline. `notebooks/kaggle_inference.ipynb` runs it on Kaggle with internet disabled.
 
-The dataset is provided by CSIRO, Meat & Livestock Australia and Google Australia via Kaggle under the
-competition rules. Raw data is not redistributed here. Check the competition's data-use terms before
-reusing images or releasing derived artefacts.
+## Status
 
-## Licence
+The code for all experiments is complete and tested. Experiments are being run on the real data; the paper draft in `paper/` fills in as results arrive.
 
-Code: MIT (see `LICENSE`).
+## Data and licence
+
+The dataset is provided by CSIRO, Meat & Livestock Australia and Google Australia via Kaggle under the competition rules. It is not redistributed here. Only the fold files in `data/splits/` (image IDs) are included.
+
+Code is released under the MIT licence (`LICENSE`).
+
+## Contributing
+
+See `CLAUDE.md` for architecture, project rules and the development workflow.

@@ -1,4 +1,4 @@
-"""Backbone registry (timm). Names verified with timm 1.0.22 list_pretrained()."""
+"""timm backbone registry."""
 from __future__ import annotations
 
 import timm
@@ -22,8 +22,7 @@ BACKBONES = {
 
 def create_backbone(name: str, pretrained: bool = True, img_size: int | None = None,
                     weights_path: str | None = None) -> tuple[torch.nn.Module, dict]:
-    """Returns (model with pooled-feature output, data config with mean/std/input_size).
-    weights_path loads a local checkpoint (offline Kaggle inference)."""
+    """Pooled-feature timm model and its data config; weights_path loads local weights."""
     model_id = BACKBONES.get(name, name)
     kwargs = {"num_classes": 0}
     if img_size and model_id.startswith(("vit_", "eva02_")):

@@ -1,4 +1,4 @@
-"""Shared constants (SPEC.md §3.3)."""
+"""Targets, metric weights and metadata column names."""
 
 TARGETS = ["Dry_Green_g", "Dry_Dead_g", "Dry_Clover_g", "GDM_g", "Dry_Total_g"]
 WEIGHTS = {"Dry_Green_g": 0.1, "Dry_Dead_g": 0.1, "Dry_Clover_g": 0.1, "GDM_g": 0.2, "Dry_Total_g": 0.5}

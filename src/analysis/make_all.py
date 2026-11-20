@@ -1,9 +1,4 @@
-"""Regenerate every paper table and figure from outputs/ (the `make tables` step of `make reproduce`).
-
-    python -m src.analysis.make_all [--outputs outputs --data data --paper paper]
-
-Experiments without finished runs are skipped with a message, so this is safe to run at any stage.
-"""
+"""Regenerates all paper tables and figures from outputs/."""
 from __future__ import annotations
 
 import argparse

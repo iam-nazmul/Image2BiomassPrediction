@@ -1,4 +1,4 @@
-"""Image loading, area-preserving tiling and augmentation shared by embedding and training."""
+"""Image loading, area-preserving tiling, augmentation and tensor conversion."""
 from __future__ import annotations
 
 import random
@@ -14,7 +14,7 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 
 def load_rgb(path) -> np.ndarray:
     img = np.asarray(Image.open(path).convert("RGB"))
-    if img.shape[0] > img.shape[1]:  # landscape orientation: long side horizontal
+    if img.shape[0] > img.shape[1]:
         img = np.rot90(img).copy()
     return img
 
@@ -25,9 +25,7 @@ def n_tiles(img: np.ndarray) -> int:
 
 
 def tile_image(img: np.ndarray, mode: str, size: int) -> list[np.ndarray]:
-    """'whole': squash the full image to size x size.
-    'tiles': split along the long side into round(w/h) near-square tiles, each resized to size.
-    Every pixel of the quadrat is used exactly once in both modes (no area dropped)."""
+    """'whole': one squashed tile; 'tiles': round(w/h) square tiles. Every pixel is used once."""
     if mode == "whole":
         return [cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA)]
     if mode != "tiles":
@@ -53,20 +51,20 @@ def augment(img: np.ndarray, cfg: dict, rng: random.Random) -> np.ndarray:
     cj = cfg.get("color_jitter", 0.0)
     if cj:
         x = img.astype(np.float32)
-        x = x * (1 + rng.uniform(-cj, cj))                                   # brightness
+        x = x * (1 + rng.uniform(-cj, cj))
         mean = x.mean()
-        x = (x - mean) * (1 + rng.uniform(-cj, cj)) + mean                    # contrast
+        x = (x - mean) * (1 + rng.uniform(-cj, cj)) + mean
         gray = x.mean(axis=2, keepdims=True)
-        x = (x - gray) * (1 + rng.uniform(-cj, cj)) + gray                    # saturation
+        x = (x - gray) * (1 + rng.uniform(-cj, cj)) + gray
         img = np.clip(x, 0, 255).astype(np.uint8)
     return img
 
 
 def to_tensor(tiles: list[np.ndarray], mean=IMAGENET_MEAN, std=IMAGENET_STD) -> torch.Tensor:
-    x = torch.from_numpy(np.stack(tiles)).permute(0, 3, 1, 2).float() / 255.0
+    x = torch.from_numpy(np.stack(tiles)).permute(0, 3, 1, 2).contiguous().float() / 255.0
     m = torch.tensor(mean).view(1, 3, 1, 1)
     s = torch.tensor(std).view(1, 3, 1, 1)
-    return (x - m) / s  # [T, 3, H, W]
+    return (x - m) / s
 
 
 def flip_tta(x: torch.Tensor) -> list[torch.Tensor]:

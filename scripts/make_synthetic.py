@@ -1,10 +1,4 @@
-"""Synthetic dataset in the Kaggle csiro-biomass format, for tests and dry runs.
-
-    python scripts/make_synthetic.py data_synth/ [--n 80]
-
-Images are 2:1 JPEGs whose green/brown pixel fractions loosely follow the targets,
-so models can learn something. NOT real data: never report results from it.
-"""
+"""Synthetic Kaggle-format dataset for tests. Never report results from it."""
 from __future__ import annotations
 
 import argparse
@@ -33,7 +27,7 @@ def make(out: Path, n: int = 80, n_test: int = 3, size=(256, 128), seed: int = 0
         total = vals["Dry_Total_g"]
         w, h = size
         img = np.empty((h, w, 3), np.float32)
-        img[:] = (110, 85, 60)  # soil
+        img[:] = (110, 85, 60)
         cover = min(total / 120.0, 0.95)
         mask = rng.random((h, w)) < cover
         frac_green = (green + clover) / max(total, 1e-6)

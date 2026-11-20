@@ -1,12 +1,4 @@
-"""Fixed evaluation splits (SPEC.md §4.3).
-
-    python -m src.splits data/train.csv data/splits/
-
-S1: 5-fold StratifiedGroupKFold, groups = State + Sampling_Date, stratified on Dry_Total_g deciles.
-S2: leave-one-state-out.
-S3: leave-site-out is not built: the data has no site column (SPEC.md §4.3).
-Files have columns image_id, fold.
-"""
+"""S1 grouped and S2 leave-one-state-out fold files. Usage: python -m src.splits TRAIN_CSV OUT_DIR"""
 from __future__ import annotations
 
 import sys
