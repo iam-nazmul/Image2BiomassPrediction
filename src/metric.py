@@ -1,10 +1,4 @@
-"""Competition metric and secondary metrics (SPEC.md §4.1-4.2).
-
-Primary score: sum_i w_i * R2_i, R2 computed per target on log1p(grams).
-[VERIFY] against the Kaggle Evaluation tab (per-target vs pooled R2).
-
-CLI:  python -m src.metric outputs/<exp>/<cfg>/oof_seed0.csv
-"""
+"""Competition metric (weighted log1p R2) and secondary metrics. Usage: python -m src.metric OOF_CSV"""
 from __future__ import annotations
 
 import sys

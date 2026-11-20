@@ -1,11 +1,4 @@
-"""Feature-matrix baselines: B0 (mean), B1 (hand-crafted + LightGBM), B3 (frozen embeddings + ridge/LightGBM).
-
-    python -m src.baselines --model mean --exp E1 --name b0_mean
-    python -m src.baselines --model lgbm --features handcrafted --exp E1 --name b1_handcrafted_lgbm
-    python -m src.baselines --model ridge --features emb:dinov2_b:tile_sum --exp E1 --name b3_dinov2_b_ridge
-
---features: 'none' | 'handcrafted' | 'emb:<backbone>:<agg>' (agg: tile_sum|tile_mean|tile_concat|whole)
-"""
+"""CLI for feature-matrix baselines (B0, B1, B3)."""
 from __future__ import annotations
 
 import argparse
@@ -39,7 +32,7 @@ def run(args) -> pd.DataFrame:
     wide = load_train_wide(root / "train.csv")
     folds = load_folds(args.split, wide)
     X = build_features(args.features, wide, Path(args.feat_dir), Path(args.emb_dir))
-    seeds = [0] if args.model in ("mean", "ridge") else args.seeds  # deterministic models: one seed
+    seeds = [0] if args.model in ("mean", "ridge") else args.seeds
     oofs = {s: cv_predict(X, wide, folds, MODELS[args.model], args.mode, s) for s in seeds}
     run_dir = make_run_dir(args.exp, args.name, args.out)
     save_provenance(run_dir, {"kind": "baseline", **vars(args), "seeds": seeds})

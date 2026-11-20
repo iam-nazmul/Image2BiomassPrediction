@@ -1,14 +1,4 @@
-"""Statistics for comparing experiments (SPEC.md §4.4).
-
-    python -m src.stats summary   <fold_scores.csv>
-    python -m src.stats bootstrap <oof_seed0.csv> [--n 1000]
-    python -m src.stats compare   <runA_dir> <runB_dir> [<runC_dir> ...]
-
-`compare` uses the first run as baseline. For each other run it reports:
-  - paired bootstrap CI of the score difference on pooled OOF predictions (images resampled jointly)
-  - Wilcoxon signed-rank over matched (seed, fold) scores
-and Holm-corrects the bootstrap p-values across runs.
-"""
+"""Run summaries, bootstrap CIs and paired model comparisons. Usage: python -m src.stats {summary,bootstrap,compare} ..."""
 from __future__ import annotations
 
 import argparse

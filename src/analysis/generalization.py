@@ -1,11 +1,4 @@
-"""Table 4: random/grouped split (S1) vs leave-one-state-out (S2) generalization gap (RQ4, H4).
-
-    python -m src.analysis.generalization --out paper/tables/table4_e4
-
-For each E4 run and its S1 counterpart (src.experiments.E4_PAIRS):
-  S1 pooled score, S2 pooled score, gap (S2 - S1) with paired bootstrap 95% CI over the same images,
-  and the pooled S2 score of each held-out state.
-"""
+"""S1 vs S2 generalization-gap table (Table 4)."""
 from __future__ import annotations
 
 import argparse

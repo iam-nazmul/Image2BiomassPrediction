@@ -1,17 +1,4 @@
-"""E5 error analysis and calibration for one run (RQ5).
-
-    python -m src.analysis.errors outputs/E1/ft_dinov2_b --out paper --tag e5_main
-
-Writes:
-  paper/tables/<tag>_breakdown.{csv,tex}  R2 (log) and MAE (g) per target by State, Species,
-                                           Total-biomass quintile, and zero/non-zero clover
-  paper/tables/<tag>_calibration.csv      ensemble-interval coverage (needs >= 2 seeds)
-  paper/tables/<tag>_worst.csv            10 worst images per target (log error)
-  paper/figures/<tag>_scatter.pdf         predicted vs true per target (log1p axes)
-  paper/figures/<tag>_residuals_state.pdf residuals of Total by State
-  paper/figures/<tag>_calibration.pdf     nominal vs empirical coverage
-State/Species are used for analysis only, never as model inputs.
-"""
+"""Error breakdown, calibration and diagnostic figures for one run (E5)."""
 from __future__ import annotations
 
 import argparse

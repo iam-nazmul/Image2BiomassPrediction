@@ -1,10 +1,4 @@
-"""Generate (and optionally execute) notebooks/00_eda.ipynb.
-
-    python scripts/build_eda_notebook.py [--execute]
-
-The notebook writes distribution figures to paper/figures/eda_*.pdf and a summary to
-paper/tables/eda_summary.csv. It shows no field photographs (dataset licence: SPEC.md §3.4).
-"""
+"""Writes (and optionally executes) the EDA notebook."""
 from __future__ import annotations
 
 import argparse

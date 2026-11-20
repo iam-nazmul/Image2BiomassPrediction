@@ -1,7 +1,4 @@
-"""Submission validation (same rules as .claude/skills/kaggle-submit/scripts/check_submission.py).
-
-    python -m src.check_submission submission.csv data/test.csv
-"""
+"""Submission validation. Usage: python -m src.check_submission SUBMISSION_CSV TEST_CSV"""
 from __future__ import annotations
 
 import sys

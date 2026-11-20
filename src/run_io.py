@@ -1,4 +1,4 @@
-"""Run directories and provenance: outputs/<exp>/<name>/ with config, commit, env, OOF and fold scores."""
+"""Run directories, provenance files, OOF frames and fold scores."""
 from __future__ import annotations
 
 import subprocess

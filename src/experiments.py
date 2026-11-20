@@ -1,10 +1,4 @@
-"""Experiment registry and runner (SPEC.md §6). One place that defines every run in the paper.
-
-    python -m src.experiments list
-    python -m src.experiments run E1 [--only frozen|ft] [--dry-run] [--set train.epochs=1 ...]
-
-Runs that already have fold_scores.csv are skipped (use --force to redo).
-"""
+"""Registry and runner for every experiment in the paper."""
 from __future__ import annotations
 
 import argparse
@@ -27,9 +21,9 @@ E1_FINETUNE = ["dinov2_b", "dinov3_b", "convnext_b"]  # SPEC §10: fine-tune onl
 class Run:
     exp: str
     name: str
-    kind: str                       # embed | baseline | train
+    kind: str                     
     args: dict = field(default_factory=dict)
-    group: str = ""                 # e.g. frozen / ft, used by --only
+    group: str = ""               
 
 
 def e1_runs() -> list[Run]:
@@ -63,7 +57,7 @@ def e2_runs() -> list[Run]:
     for head in ("constrained3", "free5", "free5_consistency"):
         for inp in ("tiles", "whole"):
             if (head, inp) == ("constrained3", "tiles"):
-                continue  # = ABLATION_REF
+                continue
             runs.append(Run("E2", f"ft_{b}_{head}_{inp}", "train",
                             {"config": "configs/e1_ft_base.yaml",
                              "set": [f"model.backbone={b}", f"model.head={head}", f"data.input_mode={inp}"]}, "ft"))

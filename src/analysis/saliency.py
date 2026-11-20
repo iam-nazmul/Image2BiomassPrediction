@@ -1,12 +1,4 @@
-"""Gradient saliency for a fine-tuned checkpoint (E5, RQ5): which pixels drive a predicted target.
-
-    python -m src.analysis.saliency outputs/E1/ft_dinov2_b --images ID1 ID2 --target Dry_Dead_g \
-        [--fold 0 --seed 0] --out paper/figures/e5_saliency_dead.pdf
-
-SmoothGrad-style |input x gradient| of log1p(prediction) w.r.t. the input tiles, averaged over a few
-noisy copies, works for any backbone (CNN or ViT). Uses the checkpoint of the fold in which the image
-was held out, so the map explains an out-of-fold prediction.
-"""
+"""SmoothGrad saliency maps from out-of-fold checkpoints (E5)."""
 from __future__ import annotations
 
 import argparse
@@ -35,7 +27,7 @@ def saliency(model, x: torch.Tensor, target_idx: int, n: int = 8, sigma: float =
         xi = (x + sigma * torch.randn_like(x)).requires_grad_(True)
         model(xi)["log"][0, target_idx].backward()
         acc += (xi.grad * xi).abs().detach()
-    m = acc.mean(2)[0].cpu().numpy()  # [T, S, S]
+    m = acc.mean(2)[0].cpu().numpy()
     return m / (m.max() + 1e-12)
 
 

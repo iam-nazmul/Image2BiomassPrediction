@@ -1,10 +1,4 @@
-"""Fine-tune / train a BiomassNet with fixed folds and seeds (SPEC.md §5, §6).
-
-    python -m src.train --config configs/b2_resnet50_ft.yaml [--set train.epochs=1 data.folds=[0]] [--debug]
-
-Fixed number of epochs; the validation fold is only predicted at the end (no early stopping on it).
-Writes outputs/<exp_id>/<name>/{oof_seed*.csv, fold_scores.csv, config.yaml, git_commit.txt, env.txt, ckpt/}.
-"""
+"""Fine-tuning with fixed folds, seeds and epochs."""
 from __future__ import annotations
 
 import argparse
@@ -30,7 +24,6 @@ from src.splits import load_folds
 from src.stats import fmt_summary
 
 
-# ---- config -------------------------------------------------------------
 def load_config(path: str, overrides: list[str] | None = None) -> dict:
     cfg = yaml.safe_load(Path(path).read_text())
     for ov in overrides or []:
@@ -43,7 +36,6 @@ def load_config(path: str, overrides: list[str] | None = None) -> dict:
     return cfg
 
 
-# ---- data ---------------------------------------------------------------
 class BiomassImages(Dataset):
     def __init__(self, wide: pd.DataFrame, root: Path, size: int, mode: str, mean, std,
                  aug: dict | None = None, meta: dict[str, np.ndarray] | None = None, seed: int = 0,
@@ -72,6 +64,7 @@ class BiomassImages(Dataset):
         return img
 
     def __getitem__(self, i: int):
+        """See torch.utils.data.Dataset.__getitem__; returns x, idx and, if available, y and meta."""
         img = self._img(i)
         if self.aug:
             img = augment(img, self.aug, self.rng)
@@ -84,7 +77,6 @@ class BiomassImages(Dataset):
         return item
 
 
-# ---- loss ---------------------------------------------------------------
 def biomass_loss(out: dict, y_log: torch.Tensor, cfg: dict) -> torch.Tensor:
     w = torch.tensor([cfg["loss"]["target_weights"].get(t, WEIGHTS[t]) for t in TARGETS], device=y_log.device)
     loss = (((out["log"] - y_log) ** 2) * w).sum(-1).mean()
@@ -97,7 +89,6 @@ def biomass_loss(out: dict, y_log: torch.Tensor, cfg: dict) -> torch.Tensor:
     return loss
 
 
-# ---- optimisation -------------------------------------------------------
 def make_optimizer(model: BiomassNet, cfg: dict) -> torch.optim.Optimizer:
     t = cfg["train"]
     groups = [{"params": [p for p in model.head.parameters()], "lr": t["lr"], "weight_decay": t["weight_decay"]}]
@@ -112,7 +103,7 @@ def make_optimizer(model: BiomassNet, cfg: dict) -> torch.optim.Optimizer:
             for g in bb:
                 g["lr"] = t["backbone_lr"] * g.pop("lr_scale", 1.0)
             groups += bb
-        except Exception:  # models without a layer group matcher
+        except Exception:
             groups.append({"params": list(model.backbone.parameters()), "lr": t["backbone_lr"],
                            "weight_decay": t["weight_decay"]})
     return torch.optim.AdamW(groups)
@@ -130,7 +121,6 @@ def seed_everything(seed: int) -> None:
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
 
 
-# ---- prediction ---------------------------------------------------------
 @torch.no_grad()
 def predict(model: BiomassNet, loader: DataLoader, device, tta: bool = True) -> np.ndarray:
     """Grams [N, 5] in TARGETS order. TTA averages component grams (constrained) or log values (free)."""
@@ -149,7 +139,6 @@ def predict(model: BiomassNet, loader: DataLoader, device, tta: bool = True) -> 
     return preds
 
 
-# ---- one fold -----------------------------------------------------------
 def build_model(cfg: dict, comp_scale: list[float], meta_in: int = 0) -> BiomassNet:
     m = cfg["model"]
     return BiomassNet(m["backbone"], m["head"], m.get("head_hidden", 512), m.get("dropout", 0.1), comp_scale,
@@ -206,7 +195,6 @@ def train_fold(cfg: dict, wide: pd.DataFrame, tr_idx, va_idx, seed: int, device,
     return predict(model, dl_va, device, tta=bool(cfg.get("tta", True))), model
 
 
-# ---- full CV run --------------------------------------------------------
 def run(cfg: dict, hooks=None) -> pd.DataFrame:
     d = cfg["data"]
     root = Path(d["root"])
@@ -252,7 +240,7 @@ def main() -> None:
     cfg = load_config(a.config, overrides)
     if a.debug:
         cfg["name"] = cfg["name"] + "_debug"
-    from src.privileged import hooks_for  # metadata modes (RQ3); returns None for mode 'none'
+    from src.privileged import hooks_for
     run(cfg, hooks_for(cfg))
 
 

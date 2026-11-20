@@ -1,7 +1,4 @@
-"""Hand-crafted colour/texture features for baseline B1 (SPEC.md §5.1).
-
-    python -m src.features data/ outputs/features/handcrafted.csv
-"""
+"""Hand-crafted colour/texture features (B1). Usage: python -m src.features DATA_DIR OUT_CSV"""
 from __future__ import annotations
 
 import sys
@@ -13,7 +10,7 @@ import pandas as pd
 
 from src.data import load_test_images, load_train_wide
 
-SIZE = (512, 256)  # (w, h): keeps the 2:1 quadrat aspect
+SIZE = (512, 256)
 
 
 def _stats(prefix: str, x: np.ndarray) -> dict[str, float]:

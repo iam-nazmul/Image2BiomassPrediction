@@ -1,11 +1,4 @@
-"""Export ensemble members into a self-contained folder for offline inference (Kaggle, internet off).
-
-    python -m src.export --members E1/ft_dinov2_b E1/frozen_dinov2_b_ridge --out kaggle_export/
-
-Fine-tuned members: fold checkpoints (first seed) + resolved config; backbone weights are inside the checkpoints.
-Frozen-embedding members: backbone state_dict + per-component ridge models refit on ALL training images.
-manifest.json lists members and how to run them. Nothing here needs outputs/ at inference time.
-"""
+"""Packs ensemble members into a self-contained folder for offline inference."""
 from __future__ import annotations
 
 import argparse
@@ -64,7 +57,6 @@ def export(members: list[str], outputs: Path, data: Path, out: Path, emb_dir: Pa
                                         "ckpts": [c.name for c in seed0]})
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest
-
 
 
 def main() -> None:

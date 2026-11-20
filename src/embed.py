@@ -1,10 +1,4 @@
-"""Frozen backbone embeddings for B3 / E1-frozen (SPEC.md §5.1).
-
-    python -m src.embed --data data --backbone dinov2_b [--img-size 518] [--out outputs/embeddings]
-
-Saves <out>/<backbone>.npz with:
-  image_ids [N], tiles [N, T, D] (area-preserving tiles), whole [N, D] (full image squashed).
-"""
+"""Frozen backbone embeddings cached as .npz."""
 from __future__ import annotations
 
 import argparse
@@ -35,7 +29,7 @@ def embed_images(paths: list[Path], backbone: str, img_size: int | None = None, 
         t_max = max(t.shape[0] for t in tl)
         if any(t.shape[0] != t_max for t in tl):
             raise ValueError("images in a batch have different tile counts; check aspect ratios")
-        x = torch.stack(tl).to(dev)  # [B, T, 3, S, S]
+        x = torch.stack(tl).to(dev)
         f = model(x.flatten(0, 1)).float().view(x.shape[0], x.shape[1], -1)
         tiles_out.append(f.cpu().numpy())
         w = torch.stack([to_tensor(tile_image(im, "whole", size), mean, std)[0] for im in imgs]).to(dev)

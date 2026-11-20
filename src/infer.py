@@ -1,11 +1,4 @@
-"""Offline inference from an export folder -> submission.csv (works with internet off).
-
-    python -m src.infer --export kaggle_export --data /kaggle/input/csiro-biomass --out submission.csv
-
-Each member predicts component grams for every test image (fine-tuned: mean of fold models with flip
-TTA; frozen: embeddings + ridge). Members are combined with the same rule as src/ensemble.py (mean of
-log1p components), GDM/Total are derived, and the long-format submission is validated before writing.
-"""
+"""Offline inference from an export folder to a validated submission.csv."""
 from __future__ import annotations
 
 import argparse

@@ -1,11 +1,4 @@
-"""Backbone + head models (SPEC.md §5.2).
-
-Heads:
-  constrained3      per-tile non-negative grams for Green, Clover, Dead (softplus x scale), summed over
-                    tiles (area-additive); GDM and Total derived -> constraints hold by construction
-  free5             5 independent log1p outputs from mean-pooled tile features
-  free5_consistency free5 + a soft penalty on hierarchy violations (applied in the loss)
-"""
+"""Backbone + biomass heads (constrained3, free5, free5_consistency)."""
 from __future__ import annotations
 
 import torch
@@ -18,8 +11,7 @@ HEADS = ("constrained3", "free5", "free5_consistency")
 
 
 def derive_targets_torch(comp: torch.Tensor) -> torch.Tensor:
-    """comp [..., 3] = Green, Clover, Dead grams -> [..., 5] in TARGETS order
-    (Green, Dead, Clover, GDM, Total)."""
+    """(Green, Clover, Dead) grams -> five targets in TARGETS order."""
     green, clover, dead = comp.unbind(-1)
     gdm = green + clover
     return torch.stack([green, dead, clover, gdm, gdm + dead], -1)
@@ -60,12 +52,12 @@ class BiomassNet(nn.Module):
         return f.float().reshape(b, t, -1)  # reshape: backbone output can be non-contiguous on MPS
 
     def forward(self, x: torch.Tensor, meta: torch.Tensor | None = None) -> dict[str, torch.Tensor]:
-        """x [B, T, 3, S, S]; meta [B, meta_in] only for the teacher. Returns grams [B,5], log [B,5], feat [B,D]."""
+        """x: [B, T, 3, S, S] tiles; meta only for a distillation teacher."""
         f = self.tile_features(x)
         pooled = f.mean(1)
         if self.head_type == "constrained3":
             h_in = f if not self.meta_in else torch.cat([f, meta[:, None].expand(-1, f.shape[1], -1)], -1)
-            per_tile = F.softplus(self.head(h_in)) * self.comp_scale  # [B, T, 3] grams per tile
+            per_tile = F.softplus(self.head(h_in)) * self.comp_scale
             comp = per_tile.sum(1)
             grams = derive_targets_torch(comp)
             return {"grams": grams, "log": torch.log1p(grams), "comp": comp, "feat": pooled}

@@ -1,4 +1,4 @@
-"""Data loading: long->wide pivot, hierarchy helpers, submission writer, image dataset."""
+"""Train/test loading, hierarchy derivation, submission writing, metadata encoding."""
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,10 +1,4 @@
-"""Cross-validation for feature-matrix models (B0, B1, B3).
-
-Targets are modelled in log1p space. Modes:
-  constrained3 - fit Green, Clover, Dead; derive GDM and Total in grams (constraints exact)
-  free5        - fit all 5 targets independently
-Fixed hyperparameter grids only; no selection on the validation fold.
-"""
+"""Cross-validated prediction for feature-matrix models (B0, B1, B3)."""
 from __future__ import annotations
 
 from typing import Callable
@@ -16,7 +10,7 @@ from src.constants import COMPONENTS, TARGETS
 from src.data import derive_hierarchy
 from src.run_io import oof_frame
 
-ModelFactory = Callable[[int], object]  # seed -> unfitted single-output regressor
+ModelFactory = Callable[[int], object]
 
 
 def cv_predict(X: np.ndarray, wide: pd.DataFrame, folds: pd.Series, make_model: ModelFactory,
@@ -37,7 +31,6 @@ def cv_predict(X: np.ndarray, wide: pd.DataFrame, folds: pd.Series, make_model: 
     return oof_frame(wide["image_id"], folds, wide[TARGETS], pred)
 
 
-# ---- model factories ----------------------------------------------------
 def mean_model(seed: int):
     from sklearn.dummy import DummyRegressor
     return DummyRegressor(strategy="mean")

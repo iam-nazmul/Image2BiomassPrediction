@@ -1,11 +1,4 @@
-"""E6 ensemble evaluated out-of-fold (SPEC.md §6).
-
-    python -m src.ensemble --members E1/ft_dinov2_b E1/ft_dinov3_b E1/frozen_dinov2_b_ridge --name ens_main
-
-Combination rule (fixed, no weights fit on the evaluation data): mean of log1p(component grams)
-across members (seed-averaged OOF), then expm1 and derive GDM/Total -> constraints hold exactly.
-An optional nested variant fits non-negative member weights on the other folds only.
-"""
+"""Out-of-fold ensemble of finished runs (E6)."""
 from __future__ import annotations
 
 import argparse
