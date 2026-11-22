@@ -18,6 +18,7 @@ model:
   head: constrained3
   head_hidden: 512
   dropout: 0.1
+  grad_checkpointing: true   # memory only; same results
 
 metadata:
   mode: none

@@ -143,7 +143,7 @@ def build_model(cfg: dict, comp_scale: list[float], meta_in: int = 0) -> Biomass
     m = cfg["model"]
     return BiomassNet(m["backbone"], m["head"], m.get("head_hidden", 512), m.get("dropout", 0.1), comp_scale,
                       m.get("pretrained", True), cfg["data"].get("tile_size"), m["freeze"],
-                      m.get("weights_path"), meta_in)
+                      m.get("weights_path"), meta_in, m.get("grad_checkpointing", False))
 
 
 def comp_scale_from(train: pd.DataFrame, n_tiles: int) -> list[float]:

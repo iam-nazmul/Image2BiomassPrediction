@@ -45,6 +45,8 @@ def export(members: list[str], outputs: Path, data: Path, out: Path, emb_dir: Pa
             manifest["members"].append({"name": m, "kind": "frozen", "dir": dst.name, "backbone": backbone,
                                         "agg": agg, "img_size": img_size, "mode": cfg["mode"]})
         else:
+            if not (run_dir / "fold_scores.csv").exists():
+                raise ValueError(f"{m}: run has not finished (no fold_scores.csv); train it first")
             ckpts = sorted((run_dir / "ckpt").glob("seed*_fold*.pt"))
             seed0 = [c for c in ckpts if c.name.startswith(f"seed{cfg['train']['seeds'][0]}_")]
             if not seed0:

@@ -25,7 +25,8 @@ def mlp(d_in: int, d_out: int, hidden: int, dropout: float) -> nn.Sequential:
 class BiomassNet(nn.Module):
     def __init__(self, backbone: str, head: str = "constrained3", hidden: int = 512, dropout: float = 0.1,
                  comp_scale: list[float] | None = None, pretrained: bool = True, img_size: int | None = None,
-                 freeze: bool = False, weights_path: str | None = None, meta_in: int = 0):
+                 freeze: bool = False, weights_path: str | None = None, meta_in: int = 0,
+                 grad_checkpointing: bool = False):
         super().__init__()
         if head not in HEADS:
             raise ValueError(f"unknown head {head}")
@@ -35,6 +36,8 @@ class BiomassNet(nn.Module):
         if freeze:
             for p in self.backbone.parameters():
                 p.requires_grad_(False)
+        elif grad_checkpointing:
+            self.backbone.set_grad_checkpointing(True)  # recompute activations in backward: fits 16 GB
         d = self.backbone.num_features
         self.meta_in = meta_in  # >0 only for a metadata-aware teacher (training only, RQ3)
         out = 3 if head == "constrained3" else 5

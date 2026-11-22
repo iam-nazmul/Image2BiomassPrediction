@@ -4,7 +4,7 @@ DATA ?= data
 SPLIT ?= $(DATA)/splits/s1_groupkfold.csv
 BL = $(PY) -m src.baselines --data $(DATA) --split $(SPLIT)
 
-.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3 e4 e5 table4 e6 export kaggle-notebook submission tables paper check-paper reproduce
+.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3 e4 e5 table4 e6 export kaggle-notebook submission tables paper check-paper reproduce run run-bg kaggle
 
 help:
 	@echo "make venv    - create venv/ and install requirements"
@@ -19,6 +19,9 @@ help:
 	@echo "make e6       - M6: ensemble OOF; make export submission kaggle-notebook for the Kaggle late submission"
 	@echo "make tables   - M7: regenerate all paper tables/figures from outputs/"
 	@echo "make reproduce - M7: data -> splits -> E1..E6 -> tables -> paper PDF"
+	@echo "make kaggle   - E1 fine-tuning -> E6 ensemble -> checked submission.csv + Kaggle notebook"
+	@echo "make run      - whole pipeline, skipping data/splits and runs that already exist"
+	@echo "make run-bg   - make run in the background (survives closing the terminal), log in outputs/run.log"
 
 venv:
 	uv venv venv --python 3.12
@@ -118,3 +121,15 @@ check-paper:
 paper: tables
 	cd paper && latexmk -pdf -interaction=nonstopmode main.tex
 reproduce: data splits e1 e2 e3 e4 e6 tables paper
+
+$(DATA)/train.csv:
+	$(MAKE) data
+$(SPLIT): $(DATA)/train.csv
+	$(MAKE) splits
+kaggle: $(SPLIT) e1-ft table1 e6 submission kaggle-notebook
+	$(PY) .claude/skills/kaggle-submit/scripts/check_submission.py submission.csv $(DATA)/test.csv
+run: kaggle e1-frozen e2 e3 e4 e5 tables paper
+run-bg:
+	@mkdir -p outputs
+	nohup caffeinate -is $(MAKE) run > outputs/run.log 2>&1 &
+	@echo "started; follow with: tail -f outputs/run.log"

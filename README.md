@@ -35,6 +35,9 @@ make e4 e5         # unseen-state test and error analysis  -> table 4, figures
 make e6            # ensemble
 make tables        # rebuild every table and figure from saved results
 make reproduce     # all of the above, then the paper PDF (needs LaTeX)
+make kaggle        # fine-tune, ensemble, then a checked submission.csv and Kaggle notebook
+make run           # make kaggle, then the remaining experiments, tables and paper
+make run-bg        # make run in the background; log in outputs/run.log
 ```
 
 Runs that have already finished are skipped, so the commands can be stopped and restarted. Results for each run are saved under `outputs/<experiment>/<run>/`.

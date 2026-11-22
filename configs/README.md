@@ -9,7 +9,7 @@ YAML configs for `src.train`. Experiments reuse these with `--set key=value` ove
 
 Keys:
 - `data`: `root`, `split_file`, `folds` (null = all), `input_mode` (`tiles`/`whole`), `tile_size`.
-- `model`: `backbone` (key of `src.backbones.BACKBONES` or a timm id), `pretrained`, `freeze`, `head`, `head_hidden`, `dropout`, optional `weights_path`.
+- `model`: `backbone` (key of `src.backbones.BACKBONES` or a timm id), `pretrained`, `freeze`, `head`, `head_hidden`, `dropout`, optional `weights_path`, `grad_checkpointing` (recompute activations to save memory; fine-tuning only).
 - `metadata`: `mode` (`none`/`aux_heads`/`distill`), `aux_fields`, `aux_loss_weight`, `distill_weight`, `feat_weight`, `teacher_epochs`.
 - `train`: `seeds` (fine-tuning: `[0]`), `epochs`, `batch_size`, `lr` (head), `backbone_lr`, `layer_decay`, `weight_decay`, `warmup_epochs`, `grad_clip`, `device`.
 - `augment`: `hflip`, `vflip`, `rot180`, `color_jitter`, `clahe_p`. Area-preserving augmentations only.
