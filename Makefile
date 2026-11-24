@@ -4,7 +4,7 @@ DATA ?= data
 SPLIT ?= $(DATA)/splits/s1_groupkfold.csv
 BL = $(PY) -m src.baselines --data $(DATA) --split $(SPLIT)
 
-.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3 e4 e5 table4 e6 export kaggle-notebook submission tables paper check-paper reproduce run run-bg kaggle
+.PHONY: help venv test data splits features baselines b0 b1 b2 b3 embed-% e1 e1-frozen e1-ft table1 e2 e3 table2 table3 e4 e5 table4 e6 export kaggle-notebook submission tables paper docx check-paper reproduce run run-bg kaggle
 
 help:
 	@echo "make venv    - create venv/ and install requirements"
@@ -116,10 +116,12 @@ kaggle-notebook:
 tables:
 	$(PY) -m src.analysis.make_all --data $(DATA)
 	-$(PY) -m src.analysis.saliency outputs/$(REF) --data $(DATA) --target Dry_Dead_g --worst-csv paper/tables/e5_main_worst.csv --out paper/figures/e5_saliency_dead.pdf
+docx:
+	$(PY) scripts/build_docx.py
 check-paper:
 	-$(PY) .claude/skills/write-paper/scripts/check_paper.py paper/
 paper: tables
-	cd paper && latexmk -pdf -interaction=nonstopmode main.tex
+	cd paper && if command -v latexmk >/dev/null; then latexmk -pdf -interaction=nonstopmode main.tex; else tectonic main.tex; fi
 reproduce: data splits e1 e2 e3 e4 e6 tables paper
 
 $(DATA)/train.csv:

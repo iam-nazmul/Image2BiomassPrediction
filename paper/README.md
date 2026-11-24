@@ -8,6 +8,6 @@ Workflow:
 1. `make tables`
 2. Resolve `\todo{result: ...}` from the generated tables (numbers copied from `tables/*.csv` only).
 3. `make check-paper`: open todos, missing citations, unverified refs, hand-typed numbers, missing files.
-4. `make paper` (needs `latexmk`).
+4. `make docx` builds `main.docx` with pandoc (`brew install pandoc`; macOS `swift` renders figures to PNG). `make paper` (uses `latexmk`, or `tectonic` if latexmk is missing: `brew install tectonic`). Prose cites numbers as `\res{table}{row}{column}` from the generated `tables/numbers.tex`.
 
 See the `write-paper` skill and the `paper-reviewer` agent in `.claude/`.
