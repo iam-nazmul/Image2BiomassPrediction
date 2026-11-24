@@ -42,7 +42,7 @@ def to_latex(df: pd.DataFrame, caption: str, label: str, ref: str | None) -> str
     best = df["mean"].idxmax()
     bold_best = "significant" in df and bool(df.loc[best, "significant"])
     lines = [r"\begin{table}[t]", r"\centering\small", rf"\caption{{{caption}}}", rf"\label{{{label}}}",
-             r"\begin{tabular}{lcc" + "c" * 5 + ("cc" if "diff" in df else "") + "}", r"\toprule",
+             r"\begin{adjustbox}{max width=\linewidth}", r"\begin{tabular}{lcc" + "c" * 5 + ("cc" if "diff" in df else "") + "}", r"\toprule",
              "Run & Score (mean $\\pm$ sd) & Pooled [95\\% CI] & " + " & ".join(SHORT.values())
              + (r" & $\Delta$ vs ref & $p_\mathrm{Holm}$" if "diff" in df else "") + r" \\", r"\midrule"]
     for i, r in df.iterrows():
@@ -56,7 +56,7 @@ def to_latex(df: pd.DataFrame, caption: str, label: str, ref: str | None) -> str
             p = "--" if r["run"] == ref or pd.isna(r.get("p_holm")) else f"{r['p_holm']:.3f}"
             cells += [f"{r['diff']:+.3f}" if pd.notna(r["diff"]) else "--", p]
         lines.append(" & ".join(cells) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}"]
     return "\n".join(lines) + "\n"
 
 

@@ -119,7 +119,7 @@ tables:
 check-paper:
 	-$(PY) .claude/skills/write-paper/scripts/check_paper.py paper/
 paper: tables
-	cd paper && latexmk -pdf -interaction=nonstopmode main.tex
+	cd paper && if command -v latexmk >/dev/null; then latexmk -pdf -interaction=nonstopmode main.tex; else tectonic main.tex; fi
 reproduce: data splits e1 e2 e3 e4 e6 tables paper
 
 $(DATA)/train.csv:

@@ -1,40 +1,41 @@
-% Every entry carries `verified = {no}` until the literature-reviewer agent has checked title, authors,
-% year and venue against a primary source. check_paper.py reports unverified entries.
-% Do not submit with any `verified = {no}` left.
+% `verified = {yes}` means title, authors, year and venue/arXiv ID were checked against a primary
+% record (arXiv, publisher, proceedings or institutional repository) on 2026-11-24.
+% check_paper.py reports any entry still marked `verified = {no}`.
 
 @misc{image2biomass2025,
   title     = {Estimating Pasture Biomass from Top-View Images: A Dataset for Precision Agriculture},
-  author    = {{TODO: copy author list from arXiv}},
+  author    = {Liao, Qiyu and Wang, Dadong and Haling, Rebecca and Liu, Jiajun and Li, Xun and Plomecka, Martyna and Robson, Andrew and Pringle, Matthew and Pirie, Rhys and Walker, Megan and Whelan, Joshua},
   year      = {2025},
   eprint    = {2510.22916},
   archivePrefix = {arXiv},
-  verified  = {no}
+  primaryClass = {cs.CV},
+  verified  = {yes}
 }
 
-@article{oquab2023dinov2,
+@misc{oquab2023dinov2,
   title     = {{DINOv2}: Learning Robust Visual Features without Supervision},
-  author    = {Oquab, Maxime and others},
-  journal   = {Transactions on Machine Learning Research},
-  year      = {2024},
-  note      = {arXiv:2304.07193},
-  verified  = {no}
+  author    = {Oquab, Maxime and Darcet, Timoth{\'e}e and Moutakanni, Th{\'e}o and others},
+  year      = {2023},
+  eprint    = {2304.07193},
+  archivePrefix = {arXiv},
+  verified  = {yes}
 }
 
 @misc{simeoni2025dinov3,
   title     = {{DINOv3}},
-  author    = {Sim{\'e}oni, Oriane and others},
+  author    = {Sim{\'e}oni, Oriane and Vo, Huy V. and Seitzer, Maximilian and Baldassarre, Federico and Oquab, Maxime and others},
   year      = {2025},
   eprint    = {2508.10104},
   archivePrefix = {arXiv},
-  verified  = {no}
+  verified  = {yes}
 }
 
 @inproceedings{radford2021clip,
   title     = {Learning Transferable Visual Models From Natural Language Supervision},
-  author    = {Radford, Alec and others},
+  author    = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and Krueger, Gretchen and Sutskever, Ilya},
   booktitle = {International Conference on Machine Learning (ICML)},
   year      = {2021},
-  verified  = {no}
+  verified  = {yes}
 }
 
 @inproceedings{zhai2023siglip,
@@ -42,16 +43,18 @@
   author    = {Zhai, Xiaohua and Mustafa, Basil and Kolesnikov, Alexander and Beyer, Lucas},
   booktitle = {IEEE/CVF International Conference on Computer Vision (ICCV)},
   year      = {2023},
-  verified  = {no}
+  verified  = {yes}
 }
 
-@misc{fang2023eva02,
+@article{fang2023eva02,
   title     = {{EVA-02}: A Visual Representation for Neon Genesis},
-  author    = {Fang, Yuxin and others},
-  year      = {2023},
-  eprint    = {2303.11331},
-  archivePrefix = {arXiv},
-  verified  = {no}
+  author    = {Fang, Yuxin and Sun, Quan and Wang, Xinggang and Huang, Tiejun and Wang, Xinlong and Cao, Yue},
+  journal   = {Image and Vision Computing},
+  volume    = {149},
+  pages     = {105171},
+  year      = {2024},
+  doi       = {10.1016/j.imavis.2024.105171},
+  verified  = {yes}
 }
 
 @inproceedings{liu2022convnext,
@@ -59,7 +62,7 @@
   author    = {Liu, Zhuang and Mao, Hanzi and Wu, Chao-Yuan and Feichtenhofer, Christoph and Darrell, Trevor and Xie, Saining},
   booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
   year      = {2022},
-  verified  = {no}
+  verified  = {yes}
 }
 
 @inproceedings{he2016resnet,
@@ -67,15 +70,19 @@
   author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
   booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
   year      = {2016},
-  verified  = {no}
+  verified  = {yes}
 }
 
 @article{vapnik2009lupi,
   title     = {A New Learning Paradigm: Learning Using Privileged Information},
   author    = {Vapnik, Vladimir and Vashist, Akshay},
   journal   = {Neural Networks},
+  volume    = {22},
+  number    = {5--6},
+  pages     = {544--557},
   year      = {2009},
-  verified  = {no}
+  doi       = {10.1016/j.neunet.2009.06.042},
+  verified  = {yes}
 }
 
 @inproceedings{lopezpaz2016unifying,
@@ -83,7 +90,7 @@
   author    = {Lopez-Paz, David and Bottou, L{\'e}on and Sch{\"o}lkopf, Bernhard and Vapnik, Vladimir},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2016},
-  verified  = {no}
+  verified  = {yes}
 }
 
 @misc{hinton2015distilling,
@@ -92,23 +99,29 @@
   year      = {2015},
   eprint    = {1503.02531},
   archivePrefix = {arXiv},
-  verified  = {no}
+  verified  = {yes}
 }
 
 @inproceedings{lempitsky2010counting,
   title     = {Learning To Count Objects in Images},
   author    = {Lempitsky, Victor and Zisserman, Andrew},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {23},
+  pages     = {1324--1332},
   year      = {2010},
-  verified  = {no}
+  verified  = {yes}
 }
 
 @article{roberts2017crossvalidation,
   title     = {Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure},
-  author    = {Roberts, David R. and others},
+  author    = {Roberts, David R. and Bahn, Volker and Ciuti, Simone and Boyce, Mark S. and Elith, Jane and Guillera-Arroita, Gurutzeta and Hauenstein, Severin and Lahoz-Monfort, Jos{\'e} J. and Schr{\"o}der, Boris and Thuiller, Wilfried and Warton, David I. and Wintle, Brendan A. and Hartig, Florian and Dormann, Carsten F.},
   journal   = {Ecography},
+  volume    = {40},
+  number    = {8},
+  pages     = {913--929},
   year      = {2017},
-  verified  = {no}
+  doi       = {10.1111/ecog.02881},
+  verified  = {yes}
 }
 
 @misc{smilkov2017smoothgrad,
@@ -117,13 +130,47 @@
   year      = {2017},
   eprint    = {1706.03825},
   archivePrefix = {arXiv},
-  verified  = {no}
+  verified  = {yes}
 }
 
 @inproceedings{skovsen2019grassclover,
   title     = {The {GrassClover} Image Dataset for Semantic and Hierarchical Species Understanding in Agriculture},
   author    = {Skovsen, S{\o}ren and others},
   booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)},
+  pages     = {2676--2684},
   year      = {2019},
-  verified  = {no}
+  doi       = {10.1109/CVPRW.2019.00325},
+  verified  = {yes}
+}
+
+@inproceedings{narayanan2020pasture,
+  title     = {Extracting Pasture Phenotype and Biomass Percentages using Weakly Supervised Multi-target Deep Learning on a Small Dataset},
+  author    = {Narayanan, Badri and Saadeldin, Mohamed and Albert, Paul and McGuinness, Kevin and Mac Namee, Brian},
+  booktitle = {Irish Machine Vision and Image Processing Conference (IMVIP)},
+  year      = {2020},
+  note      = {arXiv:2101.03198},
+  verified  = {yes}
+}
+
+@article{bateman2020mixedsward,
+  title     = {Assessment of Mixed Sward Using Context Sensitive Convolutional Neural Networks},
+  author    = {Bateman, Christopher J. and Fourie, Jaco and Hsiao, Jeffrey and Irie, Kenji and Heslop, Angus and Hilditch, Anthony and Hagedorn, Michael and Jessep, Bruce and Gebbie, Steve and Ghamkhar, Kioumars},
+  journal   = {Frontiers in Plant Science},
+  volume    = {11},
+  pages     = {159},
+  year      = {2020},
+  doi       = {10.3389/fpls.2020.00159},
+  verified  = {yes}
+}
+
+@article{vahidi2023uavpasture,
+  title     = {Pasture Biomass Estimation Using Ultra-High-Resolution {RGB} {UAVs} Images and Deep Learning},
+  author    = {Vahidi, Milad and Shafian, Sanaz and Thomas, Summer and Maguire, Rory},
+  journal   = {Remote Sensing},
+  volume    = {15},
+  number    = {24},
+  pages     = {5714},
+  year      = {2023},
+  doi       = {10.3390/rs15245714},
+  verified  = {yes}
 }

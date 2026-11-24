@@ -1,0 +1,7 @@
+run,seed,violation_rate
+frozen_dinov2_b_constrained3_tile_mean,0,0.0
+frozen_dinov2_b_constrained3_tile_sum,0,0.0
+frozen_dinov2_b_constrained3_whole,0,0.0
+frozen_dinov2_b_free5_tile_mean,0,0.9971988795518207
+frozen_dinov2_b_free5_tile_sum,0,0.9971988795518207
+frozen_dinov2_b_free5_whole,0,0.9915966386554622

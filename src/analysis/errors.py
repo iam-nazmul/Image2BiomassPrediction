@@ -112,12 +112,12 @@ def breakdown_latex(df: pd.DataFrame, tag: str) -> str:
     cols = [f"R2_{s}" for s in SHORT.values()]
     lines = [r"\begin{table}[t]", r"\centering\small",
              r"\caption{Error breakdown (pooled OOF, log-space R$^2$ per target).}", rf"\label{{tab:{tag}_breakdown}}",
-             r"\begin{tabular}{llr" + "c" * len(cols) + "}", r"\toprule",
+             r"\begin{adjustbox}{max width=\linewidth}", r"\begin{tabular}{llr" + "c" * len(cols) + "}", r"\toprule",
              "Group & Level & $n$ & " + " & ".join(SHORT.values()) + r" \\", r"\midrule"]
     for _, r in df.iterrows():
         lines.append(" & ".join([r["by"].replace("_", " "), str(r["level"]).replace("_", r"\_"), str(r["n"]),
                                  *["--" if pd.isna(r[c]) else f"{r[c]:.2f}" for c in cols]]) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}"]
     return "\n".join(lines) + "\n"
 
 

@@ -30,6 +30,10 @@ def gap_table(outputs: Path, pairs: dict[str, str], wide: pd.DataFrame, n_boot: 
     return pd.DataFrame(rows)
 
 
+def _fmt(x: float) -> str:
+    return "--" if pd.isna(x) else f"{x:.3f}"
+
+
 def to_latex(df: pd.DataFrame) -> str:
     states = [c for c in df.columns if c.startswith("S2_")]
     head = ["Model", "S1", "S2 (LOSO)", "Gap [95\\% CI]", *[c[3:] for c in states]]
@@ -37,12 +41,12 @@ def to_latex(df: pd.DataFrame) -> str:
              r"\caption{Generalization to unseen states. S1: grouped 5-fold CV; S2: leave-one-state-out. "
              r"Gap = S2 $-$ S1 on the same images, paired bootstrap 95\% CI. Per-state columns: pooled "
              r"score of the held-out state.}", r"\label{tab:table4_e4}",
-             r"\begin{tabular}{l" + "c" * (len(head) - 1) + "}", r"\toprule", " & ".join(head) + r" \\", r"\midrule"]
+             r"\begin{adjustbox}{max width=\linewidth}", r"\begin{tabular}{l" + "c" * (len(head) - 1) + "}", r"\toprule", " & ".join(head) + r" \\", r"\midrule"]
     for _, r in df.iterrows():
         cells = [r["run"].replace("_", r"\_"), f"{r['S1']:.3f}", f"{r['S2']:.3f}",
-                 f"{r['gap']:+.3f} [{r['gap_lo']:+.3f}, {r['gap_hi']:+.3f}]", *[f"{r[c]:.3f}" for c in states]]
+                 f"{r['gap']:+.3f} [{r['gap_lo']:+.3f}, {r['gap_hi']:+.3f}]", *[_fmt(r[c]) for c in states]]
         lines.append(" & ".join(cells) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}"]
     return "\n".join(lines) + "\n"
 
 

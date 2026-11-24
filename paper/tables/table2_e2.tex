@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\caption{E2 head parameterization and tiling ablation (RQ2).}
+\label{tab:table2_e2}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccccccc}
+\toprule
+Run & Score (mean $\pm$ sd) & Pooled [95\% CI] & Green & Dead & Clover & GDM & Total & $\Delta$ vs ref & $p_\mathrm{Holm}$ \\
+\midrule
+frozen\_dinov2\_b\_free5\_tile\_mean & \textbf{0.432 $\pm$ 0.159} & 0.482 [0.419, 0.537] & 0.511 & 0.254 & 0.620 & 0.561 & 0.464 & +0.100 & 0.024 \\
+frozen\_dinov2\_b\_free5\_tile\_sum & 0.432 $\pm$ 0.159 & 0.482 [0.419, 0.537] & 0.511 & 0.254 & 0.620 & 0.561 & 0.464 & +0.100 & 0.024 \\
+frozen\_dinov2\_b\_free5\_whole & 0.426 $\pm$ 0.145 & 0.482 [0.412, 0.538] & 0.510 & 0.368 & 0.608 & 0.549 & 0.447 & +0.100 & 0.005 \\
+frozen\_dinov2\_b\_constrained3\_tile\_mean & 0.321 $\pm$ 0.221 & 0.382 [0.284, 0.461] & 0.511 & 0.254 & 0.620 & 0.456 & 0.305 & +0.000 & 1.000 \\
+frozen\_dinov2\_b\_constrained3\_tile\_sum (ref) & 0.321 $\pm$ 0.221 & 0.382 [0.284, 0.461] & 0.511 & 0.254 & 0.620 & 0.456 & 0.305 & +0.000 & -- \\
+frozen\_dinov2\_b\_constrained3\_whole & 0.307 $\pm$ 0.275 & 0.363 [0.250, 0.455] & 0.510 & 0.368 & 0.608 & 0.405 & 0.267 & -0.019 & 0.780 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

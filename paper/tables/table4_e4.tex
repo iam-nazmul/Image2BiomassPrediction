@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering\small
+\caption{Generalization to unseen states. S1: grouped 5-fold CV; S2: leave-one-state-out. Gap = S2 $-$ S1 on the same images, paired bootstrap 95\% CI. Per-state columns: pooled score of the held-out state.}
+\label{tab:table4_e4}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccccc}
+\toprule
+Model & S1 & S2 (LOSO) & Gap [95\% CI] & NSW & Tas & Vic & WA \\
+\midrule
+s2\_b1\_handcrafted\_lgbm & 0.105 & -0.201 & -0.306 [-0.411, -0.219] & -5.322 & -0.106 & -0.270 & -- \\
+s2\_frozen\_dinov2\_b\_ridge & 0.382 & 0.045 & -0.337 [-0.433, -0.263] & -5.299 & -0.106 & -0.236 & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

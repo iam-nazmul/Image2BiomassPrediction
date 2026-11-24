@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\caption{E6 ensembles (OOF, S1).}
+\label{tab:table6_e6}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccccccc}
+\toprule
+Run & Score (mean $\pm$ sd) & Pooled [95\% CI] & Green & Dead & Clover & GDM & Total & $\Delta$ vs ref & $p_\mathrm{Holm}$ \\
+\midrule
+E6/ens\_main\_nested & \textbf{0.621 $\pm$ 0.096} & 0.663 [0.608, 0.705] & 0.667 & 0.449 & 0.766 & 0.678 & 0.679 & +0.036 & 0.012 \\
+E1/ft\_dinov3\_b & 0.620 $\pm$ 0.089 & 0.661 [0.604, 0.704] & 0.667 & 0.457 & 0.759 & 0.665 & 0.679 & +0.034 & 0.016 \\
+E1/ft\_dinov2\_b (ref) & 0.575 $\pm$ 0.139 & 0.627 [0.570, 0.673] & 0.605 & 0.342 & 0.729 & 0.683 & 0.645 & +0.000 & -- \\
+E6/ens\_main & 0.574 $\pm$ 0.128 & 0.618 [0.561, 0.663] & 0.642 & 0.434 & 0.730 & 0.658 & 0.612 & -0.009 & 0.350 \\
+E1/ft\_convnext\_b & 0.488 $\pm$ 0.174 & 0.540 [0.476, 0.589] & 0.573 & 0.377 & 0.616 & 0.586 & 0.533 & -0.087 & 0.005 \\
+E1/frozen\_dinov2\_b\_ridge & 0.321 $\pm$ 0.221 & 0.382 [0.284, 0.461] & 0.511 & 0.254 & 0.620 & 0.456 & 0.305 & -0.245 & 0.005 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
