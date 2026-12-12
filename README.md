@@ -63,4 +63,4 @@ Code is released under the MIT licence (`LICENSE`).
 
 ## Contributing
 
-See `CLAUDE.md` for architecture, project rules and the development workflow.
+See `Architecture.md` for architecture, project rules and the development workflow.
